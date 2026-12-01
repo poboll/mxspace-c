@@ -70,7 +70,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 log 'extracting candidate before maintenance window'
 unzip -q "$ZIP_PATH" -d "$staging_dir"
-for required in main.mjs migrate.mjs src/database/migrations/meta/_journal.json node_modules/ws/package.json node_modules/sharp/package.json node_modules/loro-crdt/package.json; do
+for required in main.mjs migrate.mjs src/database/migrations/meta/_journal.json node_modules/ws/package.json node_modules/sharp/package.json node_modules/loro-crdt/package.json node_modules/undici/package.json; do
   [[ -f "$staging_dir/$required" ]] || { log "missing release file: $required"; exit 65; }
 done
 cp "$APP_DIR/ecosystem.config.cjs" "$staging_dir/ecosystem.config.cjs"

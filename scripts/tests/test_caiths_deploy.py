@@ -9,7 +9,7 @@ import zipfile
 
 
 class ControlledDeployTest(unittest.TestCase):
-    def run_case(self, failure='', missing=False):
+    def run_case(self, failure='', missing=False, missing_runtime='loro-crdt'):
         self.temp = tempfile.TemporaryDirectory(prefix='caiths-deploy-test-')
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
@@ -24,8 +24,8 @@ class ControlledDeployTest(unittest.TestCase):
         with zipfile.ZipFile(archive, 'w') as z:
             for file in ['main.mjs', 'migrate.mjs', 'src/database/migrations/meta/_journal.json',
                          'node_modules/ws/package.json', 'node_modules/sharp/package.json',
-                         'node_modules/loro-crdt/package.json']:
-                if not (missing and file.endswith('loro-crdt/package.json')):
+                         'node_modules/loro-crdt/package.json', 'node_modules/undici/package.json']:
+                if not (missing and file.endswith(f'{missing_runtime}/package.json')):
                     z.writestr(file, 'new')
         binary = root / 'bin'
         binary.mkdir()
@@ -71,6 +71,11 @@ sys.exit(0)
 
     def test_missing_runtime_rejected_before_stop(self):
         _, result, calls = self.run_case(missing=True)
+        self.assertEqual(result.returncode, 65)
+        self.assertNotIn('pm2 stop', calls)
+
+    def test_missing_sandbox_dependency_rejected_before_stop(self):
+        _, result, calls = self.run_case(missing=True, missing_runtime='undici')
         self.assertEqual(result.returncode, 65)
         self.assertNotIn('pm2 stop', calls)
 
